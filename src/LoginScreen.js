@@ -1,164 +1,184 @@
-// screens/LoginScreen.js
-import React, { useState } from 'react';
-import {
-    View,
-    Text,
-    TextInput,
-    Button,
-    Alert,
-    StyleSheet,
-    TouchableOpacity,
-    KeyboardAvoidingView,
-    Platform,
-} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert,
+     KeyboardAvoidingView,
+     Platform,
+     
 
-export default function LoginScreen({ navigation }) {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+ } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { FlatList } from 'react-native/types_generated/index';
 
-    function onLogin() {
-        if (!email.trim() || !password.trim()) {
-            Alert.alert("Validation Error", "Please enter both email and password.");
-            return;
-        }
+export default function FormScreen({ route, navigation }) {
+  const { editData } = route.params || {};
+  // Add at top of FormScreen
+const requiredFields = ["name", "email", "hospital", "mobile", "pincode"];
 
-        // if not empty → proceed
-        Alert.alert(
-            "Login Details",
-            "Email: " + email + "\nPassword: " + password
-        );
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    hospital: '',
+    mobile: '',
+    whatsapp: '',
+    pincode: '',
+    district: '',
+    state: '',
+    interests: '',
+    salesPerson: '',
+    status: '',
+    remarks: '',
+    requirements: '',
+  });
 
+  const [userData, setUserData] = useState([]);
+  const [editable, setEditable] = useState(true);
+
+  useEffect(() => {
+    if (editData) {
+      setFormData(editData);
+      setEditable(false); // disable initially for edit mode
+    }
+  }, [editData]);
+
+  const handleChange = (key, value) => {
+    setFormData({ ...formData, [key]: value });
+  };
+
+  // 🔑 Validation function
+  const validateForm = () => {
+    const { name, email, hospital, mobile, pincode, whatsapp } = formData;
+
+    if (!name.trim()) {
+      Alert.alert("Validation Error", "Name is required");
+      return false;
+    }
+    if (!email.trim()) {
+      Alert.alert("Validation Error", "Email is required");
+      return false;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      Alert.alert("Validation Error", "Invalid email format");
+      return false;
+    }
+    if (!hospital.trim()) {
+      Alert.alert("Validation Error", "Hospital/Company is required");
+      return false;
+    }
+    if (!mobile.trim()) {
+      Alert.alert("Validation Error", "Mobile number is required");
+      return false;
+    }
+    if (!/^\d{10}$/.test(mobile)) {
+      Alert.alert("Validation Error", "Mobile number must be 10 digits");
+      return false;
+    }
+    if (whatsapp && !/^\d{10}$/.test(whatsapp)) {
+      Alert.alert("Validation Error", "WhatsApp number must be 10 digits");
+      return false;
+    }
+    if (!pincode.trim()) {
+      Alert.alert("Validation Error", "Pincode is required");
+      return false;
+    }
+    if (!/^\d{6}$/.test(pincode)) {
+      Alert.alert("Validation Error", "Pincode must be 6 digits");
+      return false;
     }
 
+    return true;
+  };
 
-    return (
-        <KeyboardAvoidingView
-            style={styles.container}
-            // behavior={Platform.select({ ios: 'padding', android: undefined })}
-        >
-            <View style={styles.header}>
-                <Text style={styles.title}>React Native Practical</Text>
-            </View>
+  const saveData = async () => {
+    if (!validateForm()) return; // stop if validation fails
 
-            <View style={styles.content}>
-                <Text style={styles.label}>Email</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="you@example.com"
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                />
+    try {
+      const storedData = await AsyncStorage.getItem('enquiries');
+      let enquiries = storedData ? JSON.parse(storedData) : [];
 
-                <Text style={[styles.label, { marginTop: 12 }]}>Password</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder="password"
-                    //   secureTextEntry
-                    value={password}
-                    onChangeText={setPassword}
-                />
+      if (editData) {
+        // update mode
+        enquiries = enquiries.map(item =>
+          item.email === editData.email ? formData : item
+        );
+      } else {
+        // add mode
+        enquiries.push(formData);
+      }
 
-                <View style={styles.buttonRow}>
-                    <TouchableOpacity style={styles.button} onPress={onLogin}>
-                        <Text style={styles.buttonText}>Login</Text>
-                    </TouchableOpacity>
+      await AsyncStorage.setItem('enquiries', JSON.stringify(enquiries));
+      navigation.navigate('EditScreen', { userData: formData });
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
-                    <TouchableOpacity
-                        style={[styles.button, styles.ghostButton]}
-                        onPress={() => navigation.navigate('Posts')}
-                    >
-                        <Text style={[styles.buttonText, styles.ghostText]}>Go to Posts</Text>
-                    </TouchableOpacity>
-                </View>
-
-                <TouchableOpacity
-                    style={styles.counterLink}
-                    onPress={() => navigation.navigate('Counter')}
-                >
-                    <Text style={styles.counterLinkText}>Open Counter Screen</Text>
-                </TouchableOpacity>
-            </View>
+  return (
 
 
-        </KeyboardAvoidingView>
-    );
+     <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'height' : null}
+        style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: "white" }}>
+          <Text style={{ fontSize: 20, fontWeight: '700', textAlign: 'center', marginVertical: 20 }}>
+            {
+                "All User Details"
+            }
+          </Text>
+        
+
+
+
+            <ScrollView style={styles.container}>
+      
+      {Object.keys(formData).map((key) => (
+  <View key={key} style={{ marginVertical: 8 }}>
+    <Text style={styles.label}>
+      {key} 
+      {requiredFields.includes(key) && <Text style={{ color: "red" }}> *</Text>}
+    </Text>
+    <TextInput
+      style={styles.input}
+      value={formData[key]}
+      editable={editable}
+      onChangeText={(text) => handleChange(key, text)}
+      keyboardType={
+        key === "mobile" || key === "whatsapp" || key === "pincode"
+          ? "numeric"
+          : "default"
+      }
+    />
+  </View>
+))}
+
+
+      {editable ? (
+        <TouchableOpacity style={styles.button} onPress={saveData}>
+          <Text style={styles.buttonText}>Save</Text>
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity style={[styles.button, { backgroundColor: 'orange' }]} onPress={() => setEditable(true)}>
+          <Text style={styles.buttonText}>Edit</Text>
+        </TouchableOpacity>
+      )}
+    </ScrollView> 
+        </View>
+       
+      </KeyboardAvoidingView>
+  
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#fff'
-    },
-    header: {
-        paddingTop: 40,
-        paddingBottom: 16,
-        alignItems: 'center',
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: '#ddd',
-    },
-    title: {
-        fontSize: 20,
-        fontWeight: '600'
-    },
-    content: {
-        flex: 1,
-        padding: 16,
-        justifyContent: 'center'
-    },
-    label: {
-        fontSize: 14,
-        marginBottom: 6
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: '#bbb',
-        borderRadius: 8,
-        padding: 10,
-        fontSize: 16,
-    },
-    buttonRow: {
-        flexDirection: 'row',
-        marginTop: 20,
-        justifyContent: 'space-between',
-    },
-    button: {
-        flex: 1,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        backgroundColor: '#1e88e5',
-        borderRadius: 8,
-        alignItems: 'center',
-        marginHorizontal: 4,
-    },
-    ghostButton: {
-        backgroundColor: '#fff',
-        borderWidth: 1,
-        borderColor: '#1e88e5'
-    },
-    buttonText: {
-        color: '#fff',
-
-        fontWeight: '600'
-    },
-    ghostText: {
-        color: '#1e88e5'
-
-    },
-    counterLink: {
-        marginTop: 16,
-        alignItems: 'center'
-    },
-    counterLinkText: {
-        color: '#333',
-        textDecorationLine: 'underline'
-    },
-    footer: {
-        padding: 12,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: '#ddd',
-        alignItems: 'center',
-    }
-
+  container: { flex: 1, padding: 16, },
+  label: { fontSize: 14, marginBottom: 4, fontWeight: '600' },
+  input: {
+    borderWidth: 1, borderColor: '#ccc', borderRadius: 6,
+    padding: 10, fontSize: 16
+  },
+  button: {
+    backgroundColor: '#1e88e5', padding: 14,
+    borderRadius: 8, alignItems: 'center', marginTop: 20,
+    marginBottom: 100
+  },
+  buttonText: { color: '#fff', fontWeight: '600' }
 });

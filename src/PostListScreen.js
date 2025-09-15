@@ -20,20 +20,23 @@ export default function PostListScreen({ navigation }) {
 
 
     useEffect(() => {
-        fetchPosts();
+        console.log("Component mounted, fetching posts...");
+        // fetchPosts();
     }, []);
 
-    async function fetchPosts() {
-        try {
-            setLoading(true);
-            const res = await axios.get("https://jsonplaceholder.typicode.com/posts");
-            setPosts(res.data);
-            setLoading(false);
-        } catch (err) {
-            console.error("Error fetching posts", err);
-            setLoading(false);
-        }
-    }
+    // async function fetchPosts() {
+    //     console.log("Fetching posts...");
+    //     // try {
+    //     //     setLoading(true);
+    //     //     const res = await axios.get("https://jsonplaceholder.typicode.com/posts");
+    //     //     setPosts(res.data);
+    //     //     setLoading(false);
+    //     //     console.log("Posts fetched:", res.data); 
+    //     // } catch (err) {
+    //     //     console.error("Error fetching posts", err);
+    //     //     setLoading(false);
+    //     // }
+    // }
     async function onRefresh() {
         setRefreshing(true);
         await fetchPosts();

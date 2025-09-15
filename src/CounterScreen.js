@@ -1,17 +1,19 @@
 // screens/CounterScreen.js
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet,FlatList } from 'react-native';
 
+import { useDispatch, useSelector } from 'react-redux';
 export default function CounterScreen() {
   const [count, setCount] = useState(0);
 
+   const { clinics, loading, error } = useSelector((state) => state.clinic);
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerText}>Counter App</Text>
       </View>
 
-      <View style={styles.center}>
+      {/* <View style={styles.center}>
         <Text style={styles.counterText}>{count}</Text>
 
         <View style={styles.btnRow}>
@@ -29,8 +31,21 @@ export default function CounterScreen() {
             <Text style={styles.btnText}>Decrement</Text>
           </TouchableOpacity>
         </View>
-      </View>
-
+      </View> */}
+  {clinics.length > 0 && (
+                    <View style={{ marginTop: 20 }}>
+                        <Text style={styles.label}>Clinics List</Text>
+                        <FlatList
+                            data={clinics}
+                            keyExtractor={(item, index) => index.toString()}
+                            renderItem={({ item }) => (
+                                <View style={styles.clinicItem}>
+                                    <Text style={styles.clinicText}>{item.clinicCode}</Text>
+                                </View>
+                            )}
+                        />
+                    </View>
+                )}
       
     </View>
   );
@@ -83,4 +98,9 @@ const styles = StyleSheet.create({
     color: '#666'
 
    },
+    clinicItem: {
+        padding: 12,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: '#ccc',
+    },
 });
